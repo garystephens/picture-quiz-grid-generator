@@ -28,7 +28,7 @@
         "babel-loader": "^9.2.1",
         "copy-webpack-plugin": "^11.0.0",
         "css-loader": "^6.11.0",
-        "dom-to-image": "^2.6.0",
+        "dom-to-image-more": "^3.7.1",
         "eslint": "^8.57.1",
         "eslint-config-prettier": "^8.10.2",
         "eslint-plugin-react": "^7.37.5",

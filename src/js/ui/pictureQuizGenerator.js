@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import domtoimage from 'dom-to-image';
+import domtoimage from 'dom-to-image-more';
 import toast, { Toaster } from 'react-hot-toast';
-import { confirmAlert } from 'react-confirm-alert'; // Import
-import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
+import { confirmAlert } from 'react-confirm-alert';
+import 'react-confirm-alert/src/react-confirm-alert.css';
 
 import PictureQuizGrid from './pictureQuizGrid.js';
 import PictureQuizOptions from './pictureQuizOptions.js';
