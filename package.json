@@ -6,8 +6,8 @@
     "scripts": {
         "start-dev": "webpack-dev-server --mode development --open",
         "build": "rmdir /s /q dist && webpack --mode production",
-        "predeploy": "npm run build",
         "deploy": "gh-pages -d dist",
+        "buildAndDeploy": "rmdir /s /q dist && webpack --mode production && gh-pages -d dist",
         "eslint": "eslint . --format visualstudio"
     },
     "repository": {
