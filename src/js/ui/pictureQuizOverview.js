@@ -16,19 +16,6 @@ function PictureQuizOverview(props) {
                     Just select the images to display in the grid, and then save
                     to a file or print it out.
                 </p>
-                <p>
-                    <span style={{ color: 'red' }}>NEW!</span> Add images to
-                    grid in multiple batches
-                    <br />
-                    <span style={{ color: 'red' }}>NEW!</span> Remove individual
-                    images
-                    <br />
-                    <span style={{ color: 'red' }}>NEW!</span> Shuffle images in
-                    random order
-                    <br />
-                    <span style={{ color: 'red' }}>NEW!</span> Copy image grid
-                    to clipboard
-                </p>
                 <br />
                 <MultiFileSelector
                     label="➕ ADD IMAGE(S) TO GRID..."
