@@ -1,10 +1,41 @@
 import React from 'react';
-import PropTypes from 'prop-types';
-import GridSizeSlider from './optionControls/gridSizeSlider.js';
-import ImageShapeSelect from './optionControls/imageShapeSelect.js';
-import NumberSelect from './optionControls/numberSelect.js';
+import GridSizeSlider from './optionControls/gridSizeSlider';
+import ImageShapeSelect from './optionControls/imageShapeSelect';
+import NumberSelect from './optionControls/numberSelect';
+import {
+    AnswerDisplay,
+    ImageShape,
+    isAnswerDisplay,
+} from '../types';
 
-function PictureQuizOptions(props) {
+interface PictureQuizOptionsProps {
+    gridSize: number;
+    imagesPerRow: number;
+    minImagesPerRow: number;
+    maxImagesPerRow: number;
+    imageShape: ImageShape;
+    cropImages: boolean;
+    answerDisplay: AnswerDisplay;
+    watermarkText: string;
+    watermarkVertical: boolean;
+    darkMode: boolean;
+    randomiseOrder: boolean;
+    headerText: string;
+    onChangeGridSize: (value: number) => void;
+    onChangeImagesPerRow: (value: number) => void;
+    onChangeImageShape: (value: ImageShape) => void;
+    onChangeCropImages: (value: boolean) => void;
+    onChangeAnswerDisplay: (value: AnswerDisplay) => void;
+    onChangeWatermarkText: (value: string) => void;
+    onChangeWatermarkVertical: (value: boolean) => void;
+    onChangeDarkMode: (value: boolean) => void;
+    onChangeRandomiseOrder: (value: boolean) => void;
+    onChangeHeaderText: (value: string) => void;
+}
+
+function PictureQuizOptions(
+    props: PictureQuizOptionsProps
+): React.ReactElement {
     return (
         <div id="options">
             <span></span>
@@ -44,9 +75,12 @@ function PictureQuizOptions(props) {
             <span>
                 <select
                     value={props.answerDisplay}
-                    onChange={(e) =>
-                        props.onChangeAnswerDisplay(e.currentTarget.value)
-                    }
+                    onChange={(e) => {
+                        const value = e.currentTarget.value;
+                        if (isAnswerDisplay(value)) {
+                            props.onChangeAnswerDisplay(value);
+                        }
+                    }}
                 >
                     <option value="none">No answer spaces or answers</option>
                     <option value="blankSpace">
@@ -119,30 +153,5 @@ function PictureQuizOptions(props) {
         </div>
     );
 }
-
-PictureQuizOptions.propTypes = {
-    gridSize: PropTypes.number.isRequired,
-    imagesPerRow: PropTypes.number.isRequired,
-    minImagesPerRow: PropTypes.number.isRequired,
-    maxImagesPerRow: PropTypes.number.isRequired,
-    imageShape: PropTypes.string.isRequired,
-    cropImages: PropTypes.bool.isRequired,
-    answerDisplay: PropTypes.string.isRequired,
-    watermarkText: PropTypes.string.isRequired,
-    watermarkVertical: PropTypes.bool.isRequired,
-    darkMode: PropTypes.bool.isRequired,
-    randomiseOrder: PropTypes.bool.isRequired,
-    headerText: PropTypes.string.isRequired,
-    onChangeGridSize: PropTypes.func.isRequired,
-    onChangeImagesPerRow: PropTypes.func.isRequired,
-    onChangeImageShape: PropTypes.func.isRequired,
-    onChangeCropImages: PropTypes.func.isRequired,
-    onChangeAnswerDisplay: PropTypes.func.isRequired,
-    onChangeWatermarkText: PropTypes.func.isRequired,
-    onChangeWatermarkVertical: PropTypes.func.isRequired,
-    onChangeDarkMode: PropTypes.func.isRequired,
-    onChangeRandomiseOrder: PropTypes.func.isRequired,
-    onChangeHeaderText: PropTypes.func.isRequired,
-};
 
 export default PictureQuizOptions;

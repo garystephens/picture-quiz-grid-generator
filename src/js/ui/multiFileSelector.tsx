@@ -1,7 +1,14 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
-function MultiFileSelector(props) {
+interface MultiFileSelectorProps {
+    label: string;
+    onFilesSelected: (files: FileList) => void;
+    title?: string;
+}
+
+function MultiFileSelector(
+    props: MultiFileSelectorProps
+): React.ReactElement {
     return (
         <div title={props.title || ''}>
             <label id="fileSelectorLabel" htmlFor="fileSelector">
@@ -13,21 +20,17 @@ function MultiFileSelector(props) {
                 name="fileSelector"
                 multiple
                 onChange={(event) => {
-                    props.onFilesSelected(event.target.files);
+                    if (event.currentTarget.files) {
+                        props.onFilesSelected(event.currentTarget.files);
+                    }
                 }}
                 onClick={(event) => {
                     // Reset value so that if same files are selected next time, it fires the onChange and reloads them (since file contents may have changed)
-                    event.target.value = null;
+                    event.currentTarget.value = '';
                 }}
             />
         </div>
     );
 }
-
-MultiFileSelector.propTypes = {
-    label: PropTypes.string.isRequired,
-    onFilesSelected: PropTypes.func.isRequired,
-    title: PropTypes.string,
-};
 
 export default MultiFileSelector;

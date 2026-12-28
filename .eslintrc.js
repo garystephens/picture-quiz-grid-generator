@@ -7,7 +7,8 @@ module.exports = {
         'plugin:react-hooks/recommended',
         'prettier',
     ],
-    plugins: ['react', 'react-hooks'],
+    plugins: ['react', 'react-hooks', '@typescript-eslint'],
+    parser: '@typescript-eslint/parser',
     env: {
         browser: true,
         es6: true,
@@ -25,5 +26,7 @@ module.exports = {
     },
     rules: {
         'no-undef': 'error',
+        'no-unused-vars': 'off',
+        '@typescript-eslint/no-unused-vars': 'error',
     },
 };

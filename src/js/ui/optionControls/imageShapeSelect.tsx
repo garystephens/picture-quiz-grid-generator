@@ -1,11 +1,23 @@
 import React from 'react';
-import PropTypes from 'prop-types';
+import { ImageShape, isImageShape } from '../../types';
 
-function ImageShapeSelect(props) {
+interface ImageShapeSelectProps {
+    defaultValue: ImageShape;
+    onChange: (imageShape: ImageShape) => void;
+}
+
+function ImageShapeSelect(
+    props: ImageShapeSelectProps
+): React.ReactElement {
     return (
         <select
             value={props.defaultValue}
-            onChange={(e) => props.onChange(e.currentTarget.value)}
+            onChange={(e) => {
+                const value = e.currentTarget.value;
+                if (isImageShape(value)) {
+                    props.onChange(value);
+                }
+            }}
         >
             <option value="square">Square</option>
             <option value="portrait">Portrait (3:4)</option>
@@ -15,10 +27,5 @@ function ImageShapeSelect(props) {
         </select>
     );
 }
-
-ImageShapeSelect.propTypes = {
-    defaultValue: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
 
 export default ImageShapeSelect;

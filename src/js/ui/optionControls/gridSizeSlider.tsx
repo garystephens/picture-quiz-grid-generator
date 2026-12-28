@@ -1,14 +1,22 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
 
-function GridSizeSlider(props) {
+interface GridSizeSliderProps {
+    defaultValue: number;
+    onChange: (gridSize: number) => void;
+}
+
+function GridSizeSlider(props: GridSizeSliderProps): React.ReactElement {
     return (
         <div className="slider">
             <Slider
                 defaultValue={props.defaultValue}
-                onChange={(gridSize) => props.onChange(gridSize)}
+                onChange={(gridSize) => {
+                    if (typeof gridSize === 'number') {
+                        props.onChange(gridSize);
+                    }
+                }}
                 trackStyle={{ backgroundColor: '#09968f' }}
                 handleStyle={{ borderColor: '#09968f' }}
                 min={40}
@@ -17,10 +25,5 @@ function GridSizeSlider(props) {
         </div>
     );
 }
-
-GridSizeSlider.propTypes = {
-    defaultValue: PropTypes.number.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
 
 export default GridSizeSlider;

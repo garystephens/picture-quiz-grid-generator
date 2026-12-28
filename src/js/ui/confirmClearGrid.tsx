@@ -1,7 +1,14 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
-const ConfirmClearGrid = ({ onClose, onConfirm }) => (
+interface ConfirmClearGridProps {
+    onClose: () => void;
+    onConfirm: () => void;
+}
+
+const ConfirmClearGrid = ({
+    onClose,
+    onConfirm,
+}: ConfirmClearGridProps): React.ReactElement => (
     <div style={{ backgroundColor: 'white', padding: '20px' }}>
         <p> ⚠️ Are you sure you want to remove all images from the grid?</p>
         <button style={{ backgroundColor: 'red' }} onClick={onConfirm}>
@@ -13,8 +20,3 @@ const ConfirmClearGrid = ({ onClose, onConfirm }) => (
 );
 
 export default ConfirmClearGrid;
-
-ConfirmClearGrid.propTypes = {
-    onClose: PropTypes.func.isRequired,
-    onConfirm: PropTypes.func.isRequired,
-};

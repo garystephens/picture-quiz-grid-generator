@@ -1,36 +1,44 @@
 class PersistData {
-    constructor(name) {
+    private readonly name: string;
+    private readonly storage: Storage;
+
+    constructor(name: string) {
         this.name = name;
         this.storage = window.localStorage;
     }
-    get() {
+
+    get(): string | null {
         return this.storage.getItem(this.name);
     }
-    getBoolean() {
+
+    getBoolean(): boolean | null {
         const value = this.get();
         if (value) {
             return value === 'true';
         }
-        return value;
+        return null;
     }
-    getNumber() {
+
+    getNumber(): number | null {
         const value = this.get();
         if (value) {
             return Number(value);
         }
-        return value;
+        return null;
     }
-    set(value) {
+
+    set(value: string | number | boolean): void {
         this.storage.removeItem(this.name);
         try {
-            this.storage.setItem(this.name, value);
-        } catch (ex) {
+            this.storage.setItem(this.name, String(value));
+        } catch {
             console.warn(
                 `Data for '${this.name}' couldn't be persisted to storage (it may be simply too large)`
             );
         }
     }
-    clear() {
+
+    clear(): void {
         this.storage.removeItem(this.name);
     }
 }

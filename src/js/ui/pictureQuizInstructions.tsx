@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 
-function PictureQuizInstructions() {
+function PictureQuizInstructions(): React.ReactElement {
     const [instructionsAreShown, setInstructionsAreShown] = useState(false);
 
-    function showInstructions() {
+    function showInstructions(): void {
         setInstructionsAreShown(true);
     }
 
-    function instructionsTextStyle() {
+    function instructionsTextStyle(): React.CSSProperties {
         return instructionsAreShown ? { display: 'block' } : {};
     }
 
@@ -93,7 +93,5 @@ function PictureQuizInstructions() {
         </div>
     );
 }
-
-PictureQuizInstructions.propTypes = {};
 
 export default PictureQuizInstructions;

@@ -1,9 +1,24 @@
 import React from 'react';
-import PropTypes from 'prop-types';
-import PictureQuizGridCell from './pictureQuizGridCell.js';
-import DraggableWatermark from './draggableWatermark.js';
+import PictureQuizGridCell from './pictureQuizGridCell';
+import DraggableWatermark from './draggableWatermark';
+import { AnswerDisplay, FileDetails, ImageShape } from '../types';
 
-function PictureQuizGrid(props) {
+interface PictureQuizGridProps {
+    files: FileDetails[];
+    gridSize: number;
+    imagesPerRow: number;
+    imageShape: ImageShape;
+    cropImages: boolean;
+    answerDisplay: AnswerDisplay;
+    watermarkText: string;
+    watermarkVertical: boolean;
+    darkMode: boolean;
+    randomiseOrder: boolean;
+    headerText: string;
+    onDeleteImage: (index: number) => void;
+}
+
+function PictureQuizGrid(props: PictureQuizGridProps): React.ReactElement {
     return (
         <div id="pictureQuizGrid">
             {props.headerText && (
@@ -45,19 +60,5 @@ function PictureQuizGrid(props) {
         </div>
     );
 }
-
-PictureQuizGrid.propTypes = {
-    files: PropTypes.array.isRequired,
-    gridSize: PropTypes.number.isRequired,
-    imagesPerRow: PropTypes.number.isRequired,
-    imageShape: PropTypes.string.isRequired,
-    cropImages: PropTypes.bool.isRequired,
-    answerDisplay: PropTypes.string.isRequired,
-    watermarkText: PropTypes.string.isRequired,
-    watermarkVertical: PropTypes.bool.isRequired,
-    darkMode: PropTypes.bool.isRequired,
-    headerText: PropTypes.string.isRequired,
-    onDeleteImage: PropTypes.func.isRequired,
-};
 
 export default PictureQuizGrid;

@@ -1,7 +1,13 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
-function NumberSelect(props) {
+interface NumberSelectProps {
+    defaultValue: number;
+    onChange: (value: number) => void;
+    min: number;
+    max: number;
+}
+
+function NumberSelect(props: NumberSelectProps): React.ReactElement {
     const numberarray = [];
     for (let i = props.min; i <= props.max; i++) {
         numberarray.push(i);
@@ -20,12 +26,5 @@ function NumberSelect(props) {
         </select>
     );
 }
-
-NumberSelect.propTypes = {
-    defaultValue: PropTypes.number.isRequired,
-    onChange: PropTypes.func.isRequired,
-    min: PropTypes.number.isRequired,
-    max: PropTypes.number.isRequired,
-};
 
 export default NumberSelect;

@@ -1,9 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
-import { usePrevious } from '../utils/reactUtils.js';
-import { convertFileNameToAnswer } from '../utils/utils.js';
+import { usePrevious } from '../utils/reactUtils';
+import { convertFileNameToAnswer } from '../utils/utils';
+import { AnswerDisplay } from '../types';
 
-function PictureQuizGridCell(props) {
+interface PictureQuizGridCellProps {
+    index: number;
+    filePath: string;
+    fileName: string;
+    widthPercentage: number;
+    cropImages: boolean;
+    answerDisplay: AnswerDisplay;
+    reduceFontSize: boolean;
+    allowDelete: boolean;
+    onDeleteImage: () => void;
+}
+
+function PictureQuizGridCell(
+    props: PictureQuizGridCellProps
+): React.ReactElement {
     const [cropThisImage, setCropThisImage] = useState(props.cropImages);
     const [isGeneralCropSettingOverridden, setIsGeneralCropSettingOverridden] =
         useState(false);
@@ -27,16 +41,20 @@ function PictureQuizGridCell(props) {
         isGeneralCropSettingOverridden,
     ]);
 
-    function toggleImageCropping() {
+    function toggleImageCropping(): void {
         //setIsGeneralCropSettingOverridden(true);
         //setCropThisImage(!cropThisImage);
     }
 
-    function onMouseOverDeleteImageButton(e) {
+    function onMouseOverDeleteImageButton(
+        e: React.MouseEvent<HTMLSpanElement>
+    ): void {
         e.currentTarget.style.opacity = '1.0';
     }
 
-    function onMouseOutDeleteImageButton(e) {
+    function onMouseOutDeleteImageButton(
+        e: React.MouseEvent<HTMLSpanElement>
+    ): void {
         e.currentTarget.style.opacity = '0.5';
     }
 
@@ -76,17 +94,5 @@ function PictureQuizGridCell(props) {
         </div>
     );
 }
-
-PictureQuizGridCell.propTypes = {
-    index: PropTypes.number.isRequired,
-    filePath: PropTypes.string.isRequired,
-    fileName: PropTypes.string.isRequired,
-    widthPercentage: PropTypes.number.isRequired,
-    cropImages: PropTypes.bool.isRequired,
-    answerDisplay: PropTypes.string.isRequired,
-    reduceFontSize: PropTypes.bool,
-    allowDelete: PropTypes.bool,
-    onDeleteImage: PropTypes.func.isRequired,
-};
 
 export default PictureQuizGridCell;

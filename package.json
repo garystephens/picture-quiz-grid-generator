@@ -5,10 +5,12 @@
     "main": "main.js",
     "scripts": {
         "start-dev": "webpack-dev-server --mode development --open",
-        "build": "rmdir /s /q dist && webpack --mode production",
+        "typecheck": "tsc --noEmit",
+        "clean": "if exist dist rmdir /s /q dist",
+        "build": "npm run typecheck && npm run clean && webpack --mode production",
         "deploy": "gh-pages -d dist",
-        "buildAndDeploy": "rmdir /s /q dist && webpack --mode production && gh-pages -d dist",
-        "eslint": "eslint . --format visualstudio"
+        "buildAndDeploy": "npm run typecheck && npm run clean && webpack --mode production && gh-pages -d dist",
+        "eslint": "eslint . --ext .js,.ts,.tsx --format visualstudio"
     },
     "repository": {
         "type": "git",
@@ -22,10 +24,11 @@
     },
     "homepage": "https://garystephens.github.io/picture-quiz-grid-generator/",
     "devDependencies": {
-        "@babel/core": "^7.29.21",
-        "@babel/preset-env": "^7.29.20",
-        "@babel/preset-react": "^7.29.17",
-        "babel-loader": "^9.2.1",
+        "@types/jquery": "^4.0.1",
+        "@types/react": "^18.3.33",
+        "@types/react-dom": "^18.3.7",
+        "@typescript-eslint/eslint-plugin": "^8.77.0",
+        "@typescript-eslint/parser": "^8.77.0",
         "copy-webpack-plugin": "^11.0.0",
         "css-loader": "^6.11.0",
         "dom-to-image-more": "^3.11.0",
@@ -47,6 +50,8 @@
         "sass": "^1.109.0",
         "sass-loader": "^16.0.8",
         "style-loader": "^3.3.4",
+        "ts-loader": "^9.5.4",
+        "typescript": "^5.9.3",
         "webpack": "^5.114.4",
         "webpack-cli": "^5.1.4",
         "webpack-dev-server": "^6.4.1"

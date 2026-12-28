@@ -4,20 +4,28 @@ import toast, { Toaster } from 'react-hot-toast';
 import { confirmAlert } from 'react-confirm-alert';
 import 'react-confirm-alert/src/react-confirm-alert.css';
 
-import PictureQuizGrid from './pictureQuizGrid.js';
-import PictureQuizOptions from './pictureQuizOptions.js';
-import PictureQuizInstructions from './pictureQuizInstructions.js';
-import PictureQuizOverview from './pictureQuizOverview.js';
-import config from './defaultConfig.js';
-import { shuffleArray } from '../utils/utils.js';
+import PictureQuizGrid from './pictureQuizGrid';
+import PictureQuizOptions from './pictureQuizOptions';
+import PictureQuizInstructions from './pictureQuizInstructions';
+import PictureQuizOverview from './pictureQuizOverview';
+import config from './defaultConfig';
+import { shuffleArray } from '../utils/utils';
 import {
     readFilelist,
     logLoadImagesToGoogleAnalytics,
-} from '../utils/utils.js';
-import PersistData from '../utils/persistData.js';
-import CustomConfirm from './confirmClearGrid.js';
+} from '../utils/utils';
+import PersistData from '../utils/persistData';
+import CustomConfirm from './confirmClearGrid';
+import {
+    AnswerDisplay,
+    FileDetails,
+    ImageShape,
+    isAnswerDisplay,
+    isFileDetails,
+    isImageShape,
+} from '../types';
 
-function PictureQuizGenerator() {
+function PictureQuizGenerator(): React.ReactElement {
     const persistGridSize = new PersistData('gridSize');
     const persistAnswerDisplay = new PersistData('answerDisplay');
     const persistWatermarkText = new PersistData('watermarkText');
@@ -30,20 +38,28 @@ function PictureQuizGenerator() {
     const persistFiles = new PersistData('files');
     const persistHeaderText = new PersistData('headerText');
 
-    function getPersistedFiles() {
+    function getPersistedFiles(): FileDetails[] | undefined {
         const persistedFiles = persistFiles.get();
         if (persistedFiles === null) {
             return undefined;
         }
         try {
-            return JSON.parse(persistedFiles);
-        } catch (ex) {
+            const parsedData: unknown = JSON.parse(persistedFiles);
+            if (
+                Array.isArray(parsedData) &&
+                parsedData.every(isFileDetails)
+            ) {
+                return parsedData;
+            }
+            persistFiles.clear();
+        } catch {
             // Persisted list of files must be corrupted - so wipe it
             persistFiles.clear();
         }
+        return undefined;
     }
 
-    function makeDefaultFilesArray(imagesPerRow) {
+    function makeDefaultFilesArray(imagesPerRow: number): FileDetails[] {
         return Array(
             imagesPerRow * config.DEFAULT_NUM_ROWS_PLACEHOLDER_IMAGES
         ).fill({
@@ -53,75 +69,86 @@ function PictureQuizGenerator() {
         });
     }
 
-    function weAreShowingPlaceholderImages() {
-        return files && files[0] && files[0].isPlaceHolder;
+    function weAreShowingPlaceholderImages(): boolean {
+        return files[0]?.isPlaceHolder === true;
     }
 
-    const [imagesPerRow, setImagesPerRow] = useState(
+    const [imagesPerRow, setImagesPerRow] = useState<number>(
         persistImagesPerRow.getNumber() || config.DEFAULT_OPTIONS.imagesPerRow
     );
-    const [files, setFiles] = useState(
+    const [files, setFiles] = useState<FileDetails[]>(
         getPersistedFiles() || makeDefaultFilesArray(imagesPerRow)
     );
-    const [gridSize, setGridSize] = useState(
+    const [gridSize, setGridSize] = useState<number>(
         persistGridSize.getNumber() || config.DEFAULT_OPTIONS.gridSize
     );
-    const [imageShape, setImageShape] = useState(
-        persistImageShape.get() || config.DEFAULT_OPTIONS.imageShape
+    const persistedImageShape = persistImageShape.get();
+    const [imageShape, setImageShape] = useState<ImageShape>(
+        isImageShape(persistedImageShape)
+            ? persistedImageShape
+            : config.DEFAULT_OPTIONS.imageShape
     );
-    const [cropImages, setCropImages] = useState(
-        persistCropImages.getBoolean() !== null
-            ? persistCropImages.getBoolean()
+    const persistedCropImages = persistCropImages.getBoolean();
+    const [cropImages, setCropImages] = useState<boolean>(
+        persistedCropImages !== null
+            ? persistedCropImages
             : config.DEFAULT_OPTIONS.cropImages
     );
-    const [answerDisplay, setAnswerDisplay] = useState(
-        persistAnswerDisplay.get() || config.DEFAULT_OPTIONS.answerDisplay
+    const persistedAnswerDisplay = persistAnswerDisplay.get();
+    const [answerDisplay, setAnswerDisplay] = useState<AnswerDisplay>(
+        isAnswerDisplay(persistedAnswerDisplay)
+            ? persistedAnswerDisplay
+            : config.DEFAULT_OPTIONS.answerDisplay
     );
-    const [watermarkText, setWatermarkText] = useState(
+    const [watermarkText, setWatermarkText] = useState<string>(
         persistWatermarkText.get() || config.DEFAULT_OPTIONS.watermarkText
     );
-    const [watermarkVertical, setWatermarkVertical] = useState(
-        persistWatermarkVertical.getBoolean() !== null
-            ? persistWatermarkVertical.getBoolean()
+    const persistedWatermarkVertical =
+        persistWatermarkVertical.getBoolean();
+    const [watermarkVertical, setWatermarkVertical] = useState<boolean>(
+        persistedWatermarkVertical !== null
+            ? persistedWatermarkVertical
             : config.DEFAULT_OPTIONS.watermarkVertical
     );
-    const [darkMode, setDarkMode] = useState(
-        persistDarkMode.getBoolean() !== null
-            ? persistDarkMode.getBoolean()
+    const persistedDarkMode = persistDarkMode.getBoolean();
+    const [darkMode, setDarkMode] = useState<boolean>(
+        persistedDarkMode !== null
+            ? persistedDarkMode
             : config.DEFAULT_OPTIONS.darkMode
     );
-    const [randomiseOrder, setRandomiseOrder] = useState(
-        persistRandomiseOrder.getBoolean() !== null
-            ? persistRandomiseOrder.getBoolean()
+    const persistedRandomiseOrder = persistRandomiseOrder.getBoolean();
+    const [randomiseOrder, setRandomiseOrder] = useState<boolean>(
+        persistedRandomiseOrder !== null
+            ? persistedRandomiseOrder
             : config.DEFAULT_OPTIONS.randomiseOrder
     );
-    const [headerText, setHeaderText] = useState(
+    const [headerText, setHeaderText] = useState<string>(
         persistHeaderText.get() || config.DEFAULT_OPTIONS.headerText
     );
 
-    async function readNewSetOfFiles(filelist) {
-        if (randomiseOrder) {
-            filelist = shuffleArray(Array.from(filelist));
-        }
-        const fileDetails = await readFilelist(filelist);
+    async function readNewSetOfFiles(filelist: FileList): Promise<void> {
+        const filesToRead = randomiseOrder
+            ? shuffleArray(Array.from(filelist))
+            : Array.from(filelist);
+        const fileDetails = await readFilelist(filesToRead);
         const filesToAddTo = weAreShowingPlaceholderImages() ? [] : files;
         const newFileList = filesToAddTo.concat(fileDetails);
         setFiles(newFileList);
         persistFiles.set(JSON.stringify(newFileList));
     }
 
-    function onFilesSelected(filelist) {
+    function onFilesSelected(filelist: FileList): void {
         readNewSetOfFiles(filelist);
         logLoadImagesToGoogleAnalytics(filelist.length);
     }
 
-    function doClearingOfGrid() {
+    function doClearingOfGrid(): void {
         const defaultFileArray = makeDefaultFilesArray(imagesPerRow);
         setFiles(defaultFileArray);
         persistFiles.set(JSON.stringify(defaultFileArray));
     }
 
-    async function clearGrid() {
+    function clearGrid(): void {
         confirmAlert({
             customUI: ({ onClose }) => (
                 <CustomConfirm
@@ -135,7 +162,7 @@ function PictureQuizGenerator() {
         });
     }
 
-    function randomiseGridOrder() {
+    function randomiseGridOrder(): void {
         const filesInNewOrder = shuffleArray(files);
         setFiles(filesInNewOrder);
         persistFiles.set(JSON.stringify(filesInNewOrder));
@@ -149,63 +176,72 @@ function PictureQuizGenerator() {
         updateDarkMode();
     }, [darkMode]);
 
-    function onChangeGridSize(gridSize) {
+    function onChangeGridSize(gridSize: number): void {
         setGridSize(gridSize);
         persistGridSize.set(gridSize);
     }
 
-    function onChangeImagesPerRow(imagesPerRow) {
+    function onChangeImagesPerRow(imagesPerRow: number): void {
         setImagesPerRow(imagesPerRow);
         persistImagesPerRow.set(imagesPerRow);
     }
 
-    function onChangeImageShape(imageShape) {
+    function onChangeImageShape(imageShape: ImageShape): void {
         setImageShape(imageShape);
         persistImageShape.set(imageShape);
     }
 
-    function onChangeCropImages(cropImages) {
+    function onChangeCropImages(cropImages: boolean): void {
         setCropImages(cropImages);
         persistCropImages.set(cropImages);
     }
 
-    function onChangeAnswerDisplay(answerDisplay) {
+    function onChangeAnswerDisplay(answerDisplay: AnswerDisplay): void {
         setAnswerDisplay(answerDisplay);
         persistAnswerDisplay.set(answerDisplay);
     }
 
-    function onChangeWatermarkText(watermarkText) {
+    function onChangeWatermarkText(watermarkText: string): void {
         setWatermarkText(watermarkText);
         persistWatermarkText.set(watermarkText);
     }
 
-    function onChangeWatermarkVertical(watermarkVertical) {
+    function onChangeWatermarkVertical(
+        watermarkVertical: boolean
+    ): void {
         setWatermarkVertical(watermarkVertical);
         persistWatermarkVertical.set(watermarkVertical);
     }
 
-    function onChangeDarkMode(darkMode) {
+    function onChangeDarkMode(darkMode: boolean): void {
         setDarkMode(darkMode);
         persistDarkMode.set(darkMode);
     }
 
-    function onChangeRandomiseOrder(randomiseOrder) {
+    function onChangeRandomiseOrder(randomiseOrder: boolean): void {
         setRandomiseOrder(randomiseOrder);
         persistRandomiseOrder.set(randomiseOrder);
     }
 
-    function onChangeHeaderText(headerText) {
+    function onChangeHeaderText(headerText: string): void {
         setHeaderText(headerText);
         persistHeaderText.set(headerText);
     }
 
-    function excludeMarkedElements(node) {
-        return !node.classList?.contains('exclude-from-output-image');
+    function excludeMarkedElements(node: Node): boolean {
+        return !(
+            node instanceof Element &&
+            node.classList.contains('exclude-from-output-image')
+        );
     }
 
-    function saveGridImageToFile() {
+    function saveGridImageToFile(): void {
+        const grid = document.getElementById('gridAreaToSaveToDisk');
+        if (!grid) {
+            throw new Error("The grid area wasn't found.");
+        }
         domtoimage
-            .toPng(document.getElementById('gridAreaToSaveToDisk'), {
+            .toPng(grid, {
                 filter: excludeMarkedElements,
             })
             .then(function (dataUrl) {
@@ -233,10 +269,14 @@ function PictureQuizGenerator() {
             });
     }
 
-    async function copyGridImageToClipboard() {
+    async function copyGridImageToClipboard(): Promise<void> {
         try {
+            const grid = document.getElementById('gridAreaToSaveToDisk');
+            if (!grid) {
+                throw new Error("The grid area wasn't found.");
+            }
             const blob = await domtoimage.toBlob(
-                document.getElementById('gridAreaToSaveToDisk'),
+                grid,
                 {
                     filter: excludeMarkedElements,
                 }
@@ -251,7 +291,7 @@ function PictureQuizGenerator() {
         }
     }
 
-    function deleteImage(index) {
+    function deleteImage(index: number): void {
         const newFileList = [
             ...files.slice(0, index),
             ...files.slice(index + 1),
@@ -324,7 +364,5 @@ function PictureQuizGenerator() {
         </div>
     );
 }
-
-PictureQuizGenerator.propTypes = {};
 
 export default PictureQuizGenerator;

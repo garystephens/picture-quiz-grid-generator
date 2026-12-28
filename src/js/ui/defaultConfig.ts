@@ -1,10 +1,12 @@
-const config = {
+import { Config } from '../types';
+
+const config: Config = {
     DEFAULT_OPTIONS: {
         gridSize: 100,
         imagesPerRow: 5,
         imageShape: 'square',
         cropImages: true,
-        answerDisplay: '',
+        answerDisplay: 'none',
         watermarkText: '',
         watermarkVertical: false,
         darkMode: false,

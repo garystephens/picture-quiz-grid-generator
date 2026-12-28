@@ -1,8 +1,19 @@
 import React from 'react';
-import PropTypes from 'prop-types';
-import MultiFileSelector from './multiFileSelector.js';
+import MultiFileSelector from './multiFileSelector';
 
-function PictureQuizOverview(props) {
+interface PictureQuizOverviewProps {
+    enableClearGrid: boolean;
+    enableShuffle: boolean;
+    onFilesSelected: (files: FileList) => void;
+    onSaveGridImageToFile: () => void;
+    onCopyGridImageToClipboard: () => void;
+    onClearGrid: () => void;
+    onRandomiseGridOrder: () => void;
+}
+
+function PictureQuizOverview(
+    props: PictureQuizOverviewProps
+): React.ReactElement {
     return (
         <div id="overview">
             <div id="sampleImage">
@@ -63,15 +74,5 @@ function PictureQuizOverview(props) {
         </div>
     );
 }
-
-PictureQuizOverview.propTypes = {
-    enableClearGrid: PropTypes.bool.isRequired,
-    enableShuffle: PropTypes.bool.isRequired,
-    onFilesSelected: PropTypes.func.isRequired,
-    onSaveGridImageToFile: PropTypes.func.isRequired,
-    onCopyGridImageToClipboard: PropTypes.func.isRequired,
-    onClearGrid: PropTypes.func.isRequired,
-    onRandomiseGridOrder: PropTypes.func.isRequired,
-};
 
 export default PictureQuizOverview;

@@ -1,16 +1,22 @@
 import React, { useRef } from 'react';
-import PropTypes from 'prop-types';
 import Draggable from 'react-draggable';
-import { useTemporarilyHighlightChange } from '../utils/reactUtils.js';
+import { useTemporarilyHighlightChange } from '../utils/reactUtils';
 
-function DraggableWatermark(props) {
+interface DraggableWatermarkProps {
+    watermarkText: string;
+    watermarkVertical: boolean;
+}
+
+function DraggableWatermark(
+    props: DraggableWatermarkProps
+): React.ReactElement {
     useTemporarilyHighlightChange(
         '#watermarkText',
         'highlight',
         500,
         props.watermarkText
     );
-    const nodeRef = useRef(null);
+    const nodeRef = useRef<HTMLDivElement>(null);
 
     return (
         <Draggable nodeRef={nodeRef}>
@@ -28,10 +34,5 @@ function DraggableWatermark(props) {
         </Draggable>
     );
 }
-
-DraggableWatermark.propTypes = {
-    watermarkText: PropTypes.string.isRequired,
-    watermarkVertical: PropTypes.bool.isRequired,
-};
 
 export default DraggableWatermark;

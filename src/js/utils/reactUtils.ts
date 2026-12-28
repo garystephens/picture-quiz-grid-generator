@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { addClassToElementTemporarily } from './utils.js';
+import { addClassToElementTemporarily } from './utils';
 
 // Allow access to previous state
-function usePrevious(value) {
-    const ref = useRef();
+function usePrevious<T>(value: T): T | undefined {
+    const ref = useRef<T>();
     useEffect(() => {
         ref.current = value;
     });
@@ -12,11 +12,11 @@ function usePrevious(value) {
 
 // If value changes, apply className to element identified by selector, and remove class after specified delay
 function useTemporarilyHighlightChange(
-    selector,
-    className,
-    delayBeforeRemovingClass,
-    newValue
-) {
+    selector: string,
+    className: string,
+    delayBeforeRemovingClass: number,
+    newValue: string
+): void {
     const prevValue = usePrevious(newValue);
 
     useEffect(() => {
